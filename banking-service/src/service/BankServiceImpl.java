@@ -86,20 +86,54 @@ public class BankServiceImpl implements BankService {
         return tx;
     }
 
+//    @Override
+//    public Transaction transfer(String fromAccountId, String toAccountId, double amount) throws InvalidAccountException, InsufficientFundsException, NegativeOrZeroAmountException {
+//        ValidationUtil.requirePositive(amount);
+//        Account from = repository.findAccountById(fromAccountId);
+//        Account to = repository.findAccountById(toAccountId);
+//        if (from.getBalance() < amount) {
+//            throw new InsufficientFundsException("Insufficient funds for transfer from account: " + fromAccountId);
+//        }
+//        from.setBalance(from.getBalance() - amount);
+//        to.setBalance(to.getBalance() + amount);
+//        Transaction tx = new Transaction(UUID.randomUUID().toString(), fromAccountId, toAccountId, amount, "TRANSFER");
+//        repository.saveTransaction(tx);
+//        return tx;
+//    }
+
     @Override
-    public Transaction transfer(String fromAccountId, String toAccountId, double amount) throws InvalidAccountException, InsufficientFundsException, NegativeOrZeroAmountException {
+    public Transaction transfer(String fromAccountId, String toAccountId, double amount)
+            throws InvalidAccountException, InsufficientFundsException, NegativeOrZeroAmountException {
+
         ValidationUtil.requirePositive(amount);
+
+        if (fromAccountId.equals(toAccountId)) {
+            throw new IllegalArgumentException("Cannot transfer to the same account");
+        }
+
         Account from = repository.findAccountById(fromAccountId);
         Account to = repository.findAccountById(toAccountId);
+
         if (from.getBalance() < amount) {
-            throw new InsufficientFundsException("Insufficient funds for transfer from account: " + fromAccountId);
+            throw new InsufficientFundsException(
+                    "Insufficient funds for transfer from account: " + fromAccountId
+            );
         }
+
         from.setBalance(from.getBalance() - amount);
         to.setBalance(to.getBalance() + amount);
-        Transaction tx = new Transaction(UUID.randomUUID().toString(), fromAccountId, toAccountId, amount, "TRANSFER");
+
+        Transaction tx = new Transaction(
+                UUID.randomUUID().toString(),
+                fromAccountId,
+                toAccountId,
+                amount,
+                "TRANSFER"
+        );
         repository.saveTransaction(tx);
         return tx;
     }
+
 
     @Override
     public List<Transaction> getLastTransactions(String accountId, int limit) {
