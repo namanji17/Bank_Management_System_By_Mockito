@@ -1,4 +1,4 @@
-package banking.models;
+package models;
 
 import java.time.Instant;
 

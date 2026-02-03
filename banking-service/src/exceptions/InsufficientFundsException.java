@@ -1,5 +1,7 @@
-package banking.exceptions;
+package exceptions;
 
-public class InsufficientFundsException extends Exception {
-    public InsufficientFundsException(String msg) { super(msg); }
+public class InsufficientFundsException extends RuntimeException {
+    public InsufficientFundsException(String accountId) {
+        super("Insufficient funds for account " + accountId);
+    }
 }

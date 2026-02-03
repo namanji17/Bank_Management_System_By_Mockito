@@ -1,4 +1,4 @@
-package banking.models;
+package models;
 
 public class Account {
     private String id;
