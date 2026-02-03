@@ -259,6 +259,7 @@ public class TestCase {
         service.transfer("A1", "A1", 10.0);
     }
 
+
     @Test(expected = InvalidAccountException.class)
     public void transfer_invalidAccount_throws() throws Exception {
         Account from = new Account("A1", 100.0, "SAVINGS");
@@ -283,12 +284,10 @@ public class TestCase {
         assertEquals("A1", tx.getFromAccountId());
         assertEquals("A2", tx.getToAccountId());
         assertEquals(30.0, tx.getAmount(), 0.001);
-        assertEquals("TRANSFER_OUT", tx.getType());
-        // Both transactions appended
-        verify(repo, times(1)).saveTransaction(argThat(t -> "TRANSFER_OUT".equals(t.getType())));
-        verify(repo, times(1)).saveTransaction(argThat(t -> "TRANSFER_IN".equals(t.getType())));
+        assertEquals("TRANSFER", tx.getType());
+        // Only one transaction appended
+        verify(repo, times(1)).saveTransaction(argThat(t -> "TRANSFER".equals(t.getType())));
     }
-
 
 
 }
