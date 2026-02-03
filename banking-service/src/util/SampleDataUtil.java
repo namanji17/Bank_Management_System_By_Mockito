@@ -1,7 +1,7 @@
-package banking.util;
+package util;
 
-import banking.models.Account;
-import banking.models.Customer;
+import models.Account;
+import models.Customer;
 
 import java.util.ArrayList;
 import java.util.List;

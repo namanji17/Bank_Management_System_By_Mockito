@@ -1,12 +1,12 @@
-package banking.service;
+package service;
 
-import banking.models.Account;
-import banking.models.Customer;
-import banking.models.Transaction;
-import banking.exceptions.InvalidAccountException;
-import banking.exceptions.InsufficientFundsException;
-import banking.exceptions.DuplicateCustomerAccountException;
-import banking.exceptions.NegativeOrZeroAmountException;
+import models.Account;
+import models.Customer;
+import models.Transaction;
+import exceptions.InvalidAccountException;
+import exceptions.InsufficientFundsException;
+import exceptions.DuplicateCustomerAccountException;
+import exceptions.NegativeOrZeroAmountException;
 
 import java.util.List;
 

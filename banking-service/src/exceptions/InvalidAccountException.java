@@ -1,5 +1,7 @@
-package banking.exceptions;
+package exceptions;
 
-public class InvalidAccountException extends Exception {
-    public InvalidAccountException(String msg) { super(msg); }
+public class InvalidAccountException extends RuntimeException {
+    public InvalidAccountException(String message) {
+        super(message);
+    }
 }

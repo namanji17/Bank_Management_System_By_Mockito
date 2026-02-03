@@ -1,16 +1,16 @@
-package banking.service;
+package service;
 
-import banking.models.Account;
-import banking.models.Customer;
-import banking.models.Transaction;
-import banking.repository.BankRepository;
-import banking.repository.BankRepositoryImpl;
-import banking.exceptions.InvalidAccountException;
-import banking.exceptions.InsufficientFundsException;
-import banking.exceptions.DuplicateCustomerAccountException;
-import banking.exceptions.NegativeOrZeroAmountException;
-import banking.util.SampleDataUtil;
-import banking.util.ValidationUtil;
+import models.Account;
+import models.Customer;
+import models.Transaction;
+import repository.BankRepository;
+import repository.BankRepositoryImpl;
+import exceptions.InvalidAccountException;
+import exceptions.InsufficientFundsException;
+import exceptions.DuplicateCustomerAccountException;
+import exceptions.NegativeOrZeroAmountException;
+import util.SampleDataUtil;
+import util.ValidationUtil;
 
 import java.util.List;
 import java.util.UUID;

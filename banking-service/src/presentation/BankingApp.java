@@ -1,4 +1,4 @@
-package banking.presentation;
+package presentation;
 
 public class BankingApp {
     public static void main(String[] args) {

@@ -1,5 +1,7 @@
-package banking.exceptions;
+package exceptions;
 
-public class NegativeOrZeroAmountException extends Exception {
-    public NegativeOrZeroAmountException(String msg) { super(msg); }
+public class NegativeOrZeroAmountException extends RuntimeException {
+    public NegativeOrZeroAmountException(String message) {
+        super(message);
+    }
 }
