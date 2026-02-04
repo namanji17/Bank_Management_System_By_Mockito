@@ -1,25 +1,52 @@
 package models;
-
+ 
+import java.util.LinkedList;
+import java.util.List;
+ 
 public class Account {
-    private String id;
+ 
+    private final String accountId;
+    private final Customer customer;
     private double balance;
-    private String type;
-
-    public Account() {}
-
-    public Account(String id, double balance, String type) {
-        this.id = id;
+    private final LinkedList<Transaction> transactions = new LinkedList<>();
+ 
+    public Account(String accountId, Customer customer, double balance) {
+        if (accountId == null || customer == null) {
+            throw new IllegalArgumentException("Account fields cannot be null");
+        }
+        if (!accountId.matches("\\d+")) {
+            throw new IllegalArgumentException("Account ID must be numeric");
+        }
+        this.accountId = accountId;
+        this.customer = customer;
         this.balance = balance;
-        this.type = type;
     }
-
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
-
-    public double getBalance() { return balance; }
-    public void setBalance(double balance) { this.balance = balance; }
-
-    public String getType() { return type; }
-    public void setType(String type) { this.type = type; }
-    // nl;kanfanwkfn;klasdn;lkfnsa;okjf;lasj;lfja;sdjk;fsaj
+ 
+    public String getAccountId() {
+        return accountId;
+    }
+ 
+    public Customer getCustomer() {
+        return customer;
+    }
+ 
+    public double getBalance() {
+        return balance;
+    }
+ 
+    public void setBalance(double balance) {
+        this.balance = balance;
+    }
+ 
+    public void addTransaction(Transaction txn) {
+        transactions.addFirst(txn);
+        // Keep only last 10
+        if (transactions.size() > 10) {
+            transactions.removeLast();
+        }
+    }
+ 
+    public List<Transaction> getLast10Transactions() {
+        return transactions;
+    }
 }
