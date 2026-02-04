@@ -21,4 +21,5 @@ public class Account {
 
     public String getType() { return type; }
     public void setType(String type) { this.type = type; }
+    // nl;kanfanwkfn;klasdn;lkfnsa;okjf;lasj;lfja;sdjk;fsaj
 }
