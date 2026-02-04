@@ -1,142 +1,140 @@
 package service;
 
-import models.Account;
-import models.Customer;
-import models.Transaction;
-import repository.BankRepository;
-import repository.BankRepositoryImpl;
+import java.util.ArrayList;
+import java.util.List;
+
 import exceptions.InvalidAccountException;
-import exceptions.InsufficientFundsException;
-import exceptions.DuplicateCustomerAccountException;
-import exceptions.NegativeOrZeroAmountException;
+import models.Account;
+import models.Transaction;
+import models.Transaction.TransactionType;
+import repository.BankRepository;
 import util.SampleDataUtil;
 import util.ValidationUtil;
 
-import java.util.List;
-import java.util.UUID;
-
 public class BankServiceImpl implements BankService {
-    private final BankRepository repository;
 
-    public BankServiceImpl() {
-        this.repository = new BankRepositoryImpl();
+    private final BankRepository repo;
+
+    public BankServiceImpl(BankRepository repo) {
+        this.repo = repo;
     }
-
-    public BankServiceImpl(BankRepository repository) {
-        this.repository = repository;
+     /** Retrieve all accounts */
+    @Override
+    public List<Account> getAllAccounts() {
+        // Return a defensive copy to avoid callers mutating internal repo list
+        return new ArrayList<>(repo.getAllAccounts());
     }
-
+    /** Load 10 sample accounts into repository */
     @Override
     public void init() {
-        List<Customer> customers = SampleDataUtil.createSampleCustomers(10);
-        try {
-            ValidationUtil.checkNoDuplicateCustomerAccount(customers);
-            repository.seedData(customers);
-        } catch (DuplicateCustomerAccountException e) {
-            throw new RuntimeException("Failed to seed initial data: " + e.getMessage(), e);
-        }
+    repo.seedAccounts(SampleDataUtil.generateSampleAccounts());
     }
 
+    /** Return balance of valid account */
     @Override
-    public Customer createCustomer(Customer customer) throws DuplicateCustomerAccountException {
-        return repository.saveCustomer(customer);
+    public double getBalance(String accountId) {
+        Account acc = ValidationUtil.getValidAccountOrThrow(repo, accountId);
+        return acc.getBalance();
     }
 
+    /** Deposit money and return updated balance */
     @Override
-    public Account createAccount(String customerId, Account account) throws DuplicateCustomerAccountException {
-        return repository.saveAccount(customerId, account);
+    public double deposit(String accountId, double amount) {
+        ValidationUtil.checkPositiveAmount(amount);
+
+        Account acc = ValidationUtil.getValidAccountOrThrow(repo, accountId);
+        double newBalance = acc.getBalance() + amount;
+        acc.setBalance(newBalance);
+
+        repo.appendTransaction(
+                accountId,
+                new Transaction(
+                        TransactionType.DEPOSIT,
+                        amount,
+                        null,
+                        accountId,
+                        newBalance
+                )
+        );
+
+        return newBalance;
     }
 
+    /** Withdraw money safely and return updated balance */
     @Override
-    public Account getAccount(String accountId) throws InvalidAccountException {
-        return repository.findAccountById(accountId);
+    public double withdraw(String accountId, double amount) {
+        ValidationUtil.checkPositiveAmount(amount);
+
+        Account acc = ValidationUtil.getValidAccountOrThrow(repo, accountId);
+        ValidationUtil.checkSufficientFunds(acc.getBalance(), amount);
+
+        double newBalance = acc.getBalance() - amount;
+        acc.setBalance(newBalance);
+
+        repo.appendTransaction(
+                accountId,
+                new Transaction(
+                        TransactionType.WITHDRAWAL,
+                        amount,
+                        accountId,
+                        null,
+                        newBalance
+                )
+        );
+
+        return newBalance;
     }
 
+    /** Perform safe atomic transfer between accounts */
     @Override
-    public List<Account> getAccountsForCustomer(String customerId) {
-        return repository.findAccountsByCustomerId(customerId);
-    }
-
-    @Override
-    public double getBalance(String accountId) throws InvalidAccountException {
-        Account a = repository.findAccountById(accountId);
-        return a.getBalance();
-    }
-
-    @Override
-    public Transaction deposit(String accountId, double amount) throws InvalidAccountException, NegativeOrZeroAmountException {
-        ValidationUtil.requirePositive(amount);
-        Account a = repository.findAccountById(accountId);
-        a.setBalance(a.getBalance() + amount);
-        Transaction tx = new Transaction(UUID.randomUUID().toString(), null, accountId, amount, "DEPOSIT");
-        repository.saveTransaction(tx);
-        return tx;
-    }
-
-    @Override
-    public Transaction withdraw(String accountId, double amount) throws InvalidAccountException, InsufficientFundsException, NegativeOrZeroAmountException {
-        ValidationUtil.requirePositive(amount);
-        Account a = repository.findAccountById(accountId);
-        if (a.getBalance() < amount) {
-            throw new InsufficientFundsException("Insufficient funds for account: " + accountId);
-        }
-        a.setBalance(a.getBalance() - amount);
-        Transaction tx = new Transaction(UUID.randomUUID().toString(), accountId, null, amount, "WITHDRAW");
-        repository.saveTransaction(tx);
-        return tx;
-    }
-
-//    @Override
-//    public Transaction transfer(String fromAccountId, String toAccountId, double amount) throws InvalidAccountException, InsufficientFundsException, NegativeOrZeroAmountException {
-//        ValidationUtil.requirePositive(amount);
-//        Account from = repository.findAccountById(fromAccountId);
-//        Account to = repository.findAccountById(toAccountId);
-//        if (from.getBalance() < amount) {
-//            throw new InsufficientFundsException("Insufficient funds for transfer from account: " + fromAccountId);
-//        }
-//        from.setBalance(from.getBalance() - amount);
-//        to.setBalance(to.getBalance() + amount);
-//        Transaction tx = new Transaction(UUID.randomUUID().toString(), fromAccountId, toAccountId, amount, "TRANSFER");
-//        repository.saveTransaction(tx);
-//        return tx;
-//    }
-
-    @Override
-    public Transaction transfer(String fromAccountId, String toAccountId, double amount)
-            throws InvalidAccountException, InsufficientFundsException, NegativeOrZeroAmountException {
-
-        ValidationUtil.requirePositive(amount);
+    public void transfer(String fromAccountId, String toAccountId, double amount) {
 
         if (fromAccountId.equals(toAccountId)) {
-            throw new IllegalArgumentException("Cannot transfer to the same account");
+            throw new InvalidAccountException("Source and target accounts cannot be the same");
         }
 
-        Account from = repository.findAccountById(fromAccountId);
-        Account to = repository.findAccountById(toAccountId);
+        ValidationUtil.checkPositiveAmount(amount);
 
-        if (from.getBalance() < amount) {
-            throw new InsufficientFundsException(
-                    "Insufficient funds for transfer from account: " + fromAccountId
-            );
-        }
+        Account src = ValidationUtil.getValidAccountOrThrow(repo, fromAccountId);
+        Account dst = ValidationUtil.getValidAccountOrThrow(repo, toAccountId);
 
-        from.setBalance(from.getBalance() - amount);
-        to.setBalance(to.getBalance() + amount);
+        ValidationUtil.checkSufficientFunds(src.getBalance(), amount);
 
-        Transaction tx = new Transaction(
-                UUID.randomUUID().toString(),
+        // update balances
+        src.setBalance(src.getBalance() - amount);
+        dst.setBalance(dst.getBalance() + amount);
+
+        // transaction OUT for source
+        repo.appendTransaction(
                 fromAccountId,
-                toAccountId,
-                amount,
-                "TRANSFER"
+                new Transaction(
+                        TransactionType.TRANSFER_OUT,
+                        amount,
+                        fromAccountId,
+                        toAccountId,
+                        src.getBalance()
+                )
         );
-        repository.saveTransaction(tx);
-        return tx;
+
+        // transaction IN for target
+        repo.appendTransaction(
+                toAccountId,
+                new Transaction(
+                        TransactionType.TRANSFER_IN,
+                        amount,
+                        fromAccountId,
+                        toAccountId,
+                        dst.getBalance()
+                )
+        );
     }
 
-
+    /** Return last 10 transactions of an account */
     @Override
-    public List<Transaction> getLastTransactions(String accountId, int limit) {
-        return repository.getLastTransactions(accountId, limit);
+    public List<Transaction> getLast10Transactions(String accountId) {
+        Account acc = ValidationUtil.getValidAccountOrThrow(repo, accountId);
+
+        // Return a defensive copy (prevents modification bugs)
+        return new ArrayList<>(acc.getLast10Transactions());
     }
 }
