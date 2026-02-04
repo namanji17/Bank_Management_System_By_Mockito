@@ -1,41 +1,40 @@
 package models;
-
-import java.time.Instant;
-
+ 
+import java.util.Date;
+import java.util.UUID;
+ 
 public class Transaction {
-    private String id;
-    private String fromAccountId;
-    private String toAccountId;
-    private double amount;
-    private String type;
-    private Instant timestamp = Instant.now();
-
-    public Transaction() {}
-
-    public Transaction(String id, String fromAccountId, String toAccountId, double amount, String type) {
-        this.id = id;
-        this.fromAccountId = fromAccountId;
-        this.toAccountId = toAccountId;
-        this.amount = amount;
-        this.type = type;
-        this.timestamp = Instant.now();
+ 
+    public enum TransactionType {
+        DEPOSIT, WITHDRAWAL, TRANSFER_IN, TRANSFER_OUT
     }
-
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
-
-    public String getFromAccountId() { return fromAccountId; }
-    public void setFromAccountId(String fromAccountId) { this.fromAccountId = fromAccountId; }
-
-    public String getToAccountId() { return toAccountId; }
-    public void setToAccountId(String toAccountId) { this.toAccountId = toAccountId; }
-
+ 
+    private final String transactionId;
+    private final TransactionType type;
+    private final double amount;
+    private final Date timestamp;
+    private final String sourceAccountId;
+    private final String targetAccountId;
+    private final double balanceAfter;
+ 
+    public Transaction(TransactionType type, double amount,
+                       String sourceAccountId, String targetAccountId,
+                       double balanceAfter) {
+ 
+        this.transactionId = UUID.randomUUID().toString();
+        this.type = type;
+        this.amount = amount;
+        this.timestamp = new Date();
+        this.sourceAccountId = sourceAccountId;
+        this.targetAccountId = targetAccountId;
+        this.balanceAfter = balanceAfter;
+    }
+ 
+    public String getTransactionId() { return transactionId; }
+    public TransactionType getType() { return type; }
     public double getAmount() { return amount; }
-    public void setAmount(double amount) { this.amount = amount; }
-
-    public String getType() { return type; }
-    public void setType(String type) { this.type = type; }
-
-    public Instant getTimestamp() { return timestamp; }
-    public void setTimestamp(Instant timestamp) { this.timestamp = timestamp; }
+    public Date getTimestamp() { return timestamp; }
+    public String getSourceAccountId() { return sourceAccountId; }
+    public String getTargetAccountId() { return targetAccountId; }
+    public double getBalanceAfter() { return balanceAfter; }
 }
